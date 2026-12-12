@@ -41,8 +41,44 @@ const spText=d=>[...(d.sp||[]).map(s=>SPECIALS[s][0]), d.bonus==='cav'?'기병�
 const whereOf=t=>{ const d=UNITS[t]; if(d.hero) return '처음부터 1기'; if(d.merc) return '시장(용병)'; if(d.unique) return '성(고유)'; const k=Object.keys(BUILD).find(k=>BUILD[k].includes(t)); return BN(k); };
 const priceCell=t=>{ const d=UNITS[t]; if(d.hero) return '—'; const off=TECH_DISCOUNT[d.cls]||0; const f=d.merc?Math.round(d.f*MERC_RATE/5)*5:Math.max(0,d.f-off), gg=d.merc?Math.round(d.g*MERC_RATE/5)*5:Math.max(0,d.g-off); return `${f} / ${gg}`; };
 $('#civ-grid').innerHTML=CIVS.map(c=>{const u=UNITS[c.unique],h=UNITS[c.hero];return `<article><h4>${c.id} · ${c.name}<small>${c.en}</small></h4><p><b>고유 병종</b> ${u.name} · 공격 ${u.atk} · 방어 ${u.def} · ${spText(u)}</p><p><b>영웅</b> ${h.name} · 공격 ${h.atk} · 방어 ${h.def} · 이동 ${h.mv} · ${spText(h)}</p></article>`;}).join('');
-$('#unit-table').innerHTML='<thead><tr><th>병종</th><th>갈래</th><th>공격</th><th>방어</th><th>이동</th><th>사거리</th><th>식량 / 금</th><th>특수</th><th>생산</th></tr></thead><tbody>'+
-  UNIT_ORDER.map(t=>{const d=UNITS[t];return `<tr><td>${d.name}</td><td>${CLS[d.cls]}</td><td>${d.atk||'—'}</td><td>${d.def}</td><td>${d.mv}</td><td>${rngText(d.rng)}</td><td>${priceCell(t)}</td><td>${spText(d)}</td><td>${whereOf(t)}</td></tr>`;}).join('')+'</tbody>';
+/* 병종표: 그림과 한 줄 쓰임새를 수치 앞에 둔다. */
+const UNIT_NOTE={
+  villager:'건물을 두 배로 빨리 점령한다. 싸움은 약하다.',
+  champion:'공격과 방어가 고른 주력 보병이다.',
+  pike:'기병을 잡는다. 기병에게는 먼저 친다.',
+  arbalest:'1~3칸을 쏜다. 움직인 날에는 쏘지 못한다.',
+  skirm:'1~2칸을 쏘고, 움직인 뒤에도 쏜다.',
+  hha:'멀리 달려가 1~2칸을 쏜다.',
+  cannon:'아발레스트보다 세고 비싸다. 움직인 날에는 쏘지 못한다.',
+  scout:'가장 멀리 달린다. 험한 땅도 쉽게 지난다. 싸움은 약하다.',
+  paladin:'평지와 길에서 더 세게 친다.',
+  camel:'말 탄 기병을 잡는다. 사막에서 더 세다.',
+  ram:'건물만 부순다. 공격이 가장 높다.',
+  onager:'1~3칸의 유닛과 건물을 쏜다.',
+  scorpion:'유닛만 쏜다. 한 발이 세다.',
+  bombard:'오나거보다 세고 단단하다.',
+  trebuchet:'2~3칸을 쏜다. 붙어 온 적은 치지 못한다.',
+  monk:'싸우지 않는다. 아군을 치유하고 적을 개종한다.',
+  longbow:'체력이 50보다 많으면 훨씬 세게 쏜다.',
+  axeman:'숲에서 싸우면 더 세다. 근접 공격을 받으면 먼저 친다.',
+  mangudai:'멀리 달려가 쏜다. 공격을 받으면 먼저 친다.',
+  mameluke:'낙타 기병보다 공격이 세다. 말 탄 기병을 잡는다.',
+  samurai:'보병이지만 기병처럼 싸운다. 보병과 원거리에 강하다.',
+  woad:'발이 빠른 보병이다. 맞붙은 상대가 약해진다.',
+  berserk:'체력이 줄어도 공격이 약해지지 않는다.',
+  templar:'평지와 길에서 더 세다. 싸우고 살아남으면 체력이 돌아온다.',
+  janissary:'1~3칸을 세게 쏜다. 움직인 날에는 쏘지 못한다.',
+  elephant:'느리고 단단하다. 맞붙은 상대가 약해진다.',
+  chukonu:'한 번 싸울 때 두 번 쏜다.',
+  richard:'브리튼의 영웅. 평지와 길에서 더 세게 친다.',
+  joan:'프랑크의 영웅. 방어가 가장 높다.',
+  genghis:'몽골의 영웅. 달리며 쏘고, 공격을 받으면 먼저 친다.',
+  saladin:'사라센의 영웅. 사막에서 더 세고 말 탄 기병을 잡는다.',
+  yoshitsune:'일본의 영웅. 기병을 잡고, 기병에게는 먼저 친다.'
+};
+$('#unit-table').innerHTML='<thead><tr><th>병종</th><th>쓰임</th><th>갈래</th><th>공격</th><th>방어</th><th>이동</th><th>사거리</th><th>식량 / 금</th><th>특수</th><th>생산</th></tr></thead><tbody>'+
+  UNIT_ORDER.map(t=>{const d=UNITS[t];return `<tr><td><span class="unit-cell"><canvas width="16" height="16" data-unit="${t}" role="img" aria-label="${d.name} 그림"></canvas><b>${d.name}</b></span></td><td class="unit-note">${UNIT_NOTE[t]||''}</td><td>${CLS[d.cls]}</td><td>${d.atk||'—'}</td><td>${d.def}</td><td>${d.mv}</td><td>${rngText(d.rng)}</td><td>${priceCell(t)}</td><td>${spText(d)}</td><td>${whereOf(t)}</td></tr>`;}).join('')+'</tbody>';
+document.querySelectorAll('#unit-table canvas').forEach(c=>{ const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(R.sprite(c.dataset.unit,1),0,0); });
 $('#terrain-table').innerHTML='<thead><tr><th>지형</th><th>이동 비용</th><th>방어</th><th>사거리</th><th>막힘</th></tr></thead><tbody>'+
   TERRAIN_ORDER.map(k=>{const t=TERRAIN[k];return `<tr><td>${t.name}</td><td>${t.cost||'지날 수 없음'}</td><td>${t.cost?'+'+t.def+'%':'—'}</td><td>${t.rng>0?'+1':t.rng<0?'−1':'—'}</td><td>${[t.noSiege?'공성':'',t.noHorse?'말':''].filter(Boolean).join(' · ')||'—'}</td></tr>`;}).join('')+
   BUILDING_ORDER.map(k=>{const b=BUILDINGS[k];return `<tr><td>${b.name}</td><td>1</td><td>+${b.cover}%</td><td>—</td><td>건물 방어 ${b.def}${b.food?` · 식량 +${b.food}`:''}${b.gold?` · 금 +${b.gold}`:''}</td></tr>`;}).join('')+'</tbody>';

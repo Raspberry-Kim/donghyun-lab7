@@ -219,6 +219,10 @@ th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;verti
 th{background:var(--surface2);font-weight:700}
 #unit-table td,#unit-table th{white-space:nowrap;font-size:var(--text-xs)}
 #unit-table td:not(:first-child){font-family:var(--mono)}
+#unit-table td{vertical-align:middle}
+#unit-table .unit-cell{display:flex;align-items:center;gap:10px}
+#unit-table canvas{flex:none;width:36px;height:36px;padding:2px;box-sizing:border-box;image-rendering:pixelated;background:#c1cfa4;border:1px solid var(--line);border-radius:8px}
+#unit-table td.unit-note{font-family:var(--body);white-space:normal;min-width:14em;max-width:22em;word-break:keep-all;line-height:1.55}
 .key-table td:first-child{white-space:nowrap;width:1%}
 /* 게임패드 안내: 조작 줄의 덧말과 키 표의 꼬리표 */
 .pad-note{flex-basis:100%;color:var(--muted)}
