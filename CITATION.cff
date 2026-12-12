@@ -5,6 +5,10 @@ type: software
 version: "0.48"
 date-released: "2026-12-12"
 doi: "10.5281/zenodo.23793857"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25122729"
+    description: "Archived snapshot of version 0.48 on Zenodo"
 authors:
   - family-names: Kim
     given-names: Dong Hyun
